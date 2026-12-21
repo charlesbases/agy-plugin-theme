@@ -6,14 +6,17 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
+import shutil
 import sys
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 
 OVERRIDE_KEY = "jetski.developer.customFlagOverrides"
-IGNORED_DIRS = {"scripts", "script", "__pycache__", "node_modules"}
-IGNORED_FILES = {".DS_Store", "Thumbs.db"}
+IGNORED_DIRS = {"__pycache__", "node_modules"}
+IGNORED_FILES = {".DS_Store", "Thumbs.db", Path(__file__).name}
+PLUGIN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
 def normalize_path(value: str) -> Path:
@@ -117,6 +120,14 @@ def load_manifest(path: Path) -> dict:
     return data
 
 
+def resolve_plugin_id(manifest: dict, repo_root: Path) -> str:
+    manifest_name = manifest.get("name")
+    candidate = manifest_name.strip() if isinstance(manifest_name, str) and manifest_name.strip() else repo_root.name.strip()
+    if not candidate or candidate in {".", ".."} or not PLUGIN_ID_RE.fullmatch(candidate):
+        raise RuntimeError(f"Invalid plugin ID '{candidate}' resolved from manifest/directory: {repo_root}")
+    return candidate
+
+
 def write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary_path = path.with_name(path.name + ".tmp")
@@ -203,15 +214,12 @@ def main() -> int:
     parser.add_argument("--app-storage", type=Path)
     args = parser.parse_args()
 
-    repo_root = Path(__file__).resolve().parent.parent
-    plugin_id = repo_root.name.strip()
-    if not plugin_id or plugin_id in {".", ".."}:
-        raise RuntimeError(f"Cannot determine plugin name from directory: {repo_root}")
-
+    repo_root = Path(__file__).resolve().parent
     manifest_path = repo_root / "plugin.json"
     if not manifest_path.is_file():
         raise RuntimeError(f"Plugin manifest not found: {manifest_path}")
     manifest = load_manifest(manifest_path)
+    plugin_id = resolve_plugin_id(manifest, repo_root)
 
     config_root = args.gemini_config_root or normalize_path(
         os.environ.get("GEMINI_CONFIG_ROOT", str(default_config_root()))
@@ -235,14 +243,13 @@ def main() -> int:
     enable_plugin(config_file, plugin_id)
 
     display_name = manifest.get("displayName") or manifest.get("name") or plugin_id
-    manifest_name = manifest.get("name")
     print(f"Plugin ID: {plugin_id}")
-    if isinstance(manifest_name, str) and manifest_name and manifest_name != plugin_id:
-        print(f"Warning: plugin.json name '{manifest_name}' differs from directory name '{plugin_id}'.")
     print(f"Plugin path: {plugin_dir} ({'installed' if installed_now else 'already exists'})")
     print(f"Plugin config: {config_file}")
     if has_themes:
         print(f"AGY app storage: {app_storage}")
+    if (repo_root / "hooks.json").is_file() and shutil.which("node") is None:
+        print("Warning: 'node' was not found on PATH; hooks in hooks.json require Node.js 18+.", file=sys.stderr)
     print(f"Restart AGY and manage {display_name} from Plugins > Installed.")
     return 0
 
