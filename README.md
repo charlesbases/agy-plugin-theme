@@ -1,9 +1,9 @@
-# Athena
+# Dusk & Dawn
 
-Athena is an Antigravity dark theme plugin with readable contrast and clear
-panel separation. It defines the full supported theme surface, including the
-background, foreground, sidebar, cards, borders, links, status colors, strong
-contrast variants, and syntax highlighting tokens.
+Dawn is a warm-paper light Antigravity theme plugin with readable contrast and
+clear panel separation. It defines the full supported theme surface, including
+the background, foreground, sidebar, cards, borders, links, status colors,
+strong contrast variants, and syntax highlighting tokens.
 
 ## Install
 
@@ -14,10 +14,11 @@ command:
 agy plugin install https://github.com/charlesbases/agy-plugin-theme
 ```
 
-Then open `Settings > Appearance > Dark Theme > Preset` and select
-`Athena`.
+Then open `Settings > Appearance > Light Theme > Preset` and select
+`Dawn`.
 
 ## Files
 
 - `plugin.json` contains the official plugin manifest.
-- `themes/athena.json` contains the dark UI palette and syntax colors.
+- `themes/dawn.json` contains the Dawn warm-paper light UI palette and syntax
+  colors.
