@@ -1,9 +1,9 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "agy-plugin-theme",
-  "displayName": "Dusk & Dawn",
-  "version": "1.0.0",
-  "description": "Warm-paper light theme Dawn (from the Dusk & Dawn palette) with readable contrast and clear panel separation.",
+  "displayName": "Dusk",
+  "version": "26.1222.0",
+  "description": "A neutral-charcoal dark theme for Antigravity with balanced contrast and clear panel separation.",
   "author": {
     "name": "charlesbases",
     "url": "https://github.com/charlesbases"
@@ -12,8 +12,7 @@
   "license": "Apache-2.0",
   "keywords": [
     "theme",
-    "light",
-    "dawn",
+    "dark",
     "dusk",
     "accessibility"
   ]
